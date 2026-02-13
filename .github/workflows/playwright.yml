@@ -1,0 +1,39 @@
+name: "Приемочные тесты (Playwright)"
+
+on:
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout кода"
+        uses: actions/checkout@v4
+
+      - name: "Установка Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: "npm"
+
+      - name: "Установка зависимостей"
+        run: npm ci
+
+      - name: "Сборка проекта"
+        run: npm run build
+
+      - name: "Установка браузеров Playwright"
+        run: npx playwright install --with-deps
+
+      - name: "Запуск тестов"
+        run: npx playwright test
+
+      - name: "Загрузка отчета Playwright"
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
